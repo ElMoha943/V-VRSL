@@ -140,204 +140,206 @@ BeamData LUTBeamVert(float4 vertexPos, float zoomX, float zoomY, float farz, flo
     
     if (!any(color) || (brightnessVolume <= 0 && brightnessGobo <= 0))
     {
-        beam.vertex = 1.0 / 0.0;
-        return beam;
+        // Put every vertex outside the clip volume when the beam is off.
+        beam.vertex = float4(2.0, 0.0, 0.0, 1.0);
     }
-
+    else
+    {
 #if LUTBEAM_CALLBACK_STATE
-    beam.callbackState = callbackState;
+        beam.callbackState = callbackState;
 #endif
 
-    zoomX = max(zoomX, 0.0001);
-    zoomY = max(zoomY, 0.0001);
-    beam.zoomX = zoomX;
-    beam.zoomY = zoomY;
+        zoomX = max(zoomX, 0.0001);
+        zoomY = max(zoomY, 0.0001);
+        beam.zoomX = zoomX;
+        beam.zoomY = zoomY;
 
-    float apexDistX = nearSizeX / zoomX;      // lens-to-apex distance per axis
-    float apexDistY = nearSizeY / zoomY;
-    float frustumNearZ  = max(apexDistX, apexDistY);
-    float frustumFarZ   = frustumNearZ + farz;
-    float frustumOffset = -frustumNearZ + offset;
+        float apexDistX = nearSizeX / zoomX;      // lens-to-apex distance per axis
+        float apexDistY = nearSizeY / zoomY;
+        float frustumNearZ  = max(apexDistX, apexDistY);
+        float frustumFarZ   = frustumNearZ + farz;
+        float frustumOffset = -frustumNearZ + offset;
 
-    float apexZX = frustumNearZ - apexDistX;    // >= 0, one of them is always 0
-    float apexZY = frustumNearZ - apexDistY;
-    float wX = -zoomX * apexZX;
-    float wY = -zoomY * apexZY;
-    beam.aniso = float4(apexZX, apexZY, wX, wY);
+        float apexZX = frustumNearZ - apexDistX;    // >= 0, one of them is always 0
+        float apexZY = frustumNearZ - apexDistY;
+        float wX = -zoomX * apexZX;
+        float wY = -zoomY * apexZY;
+        beam.aniso = float4(apexZX, apexZY, wX, wY);
 
-    //beam.clipPlane = float4(0, 0, 0, 1); 
-    
-    float t = vertexPos.z+0.5;
-    beam.vertex = vertexPos;
-    beam.vertex.z = lerp(frustumNearZ, frustumFarZ, t);
-    beam.vertex.x *= (beam.vertex.z - apexZX) * zoomX * 2;
-    beam.vertex.y *= (beam.vertex.z - apexZY) * zoomY * 2;
-    beam.vertex.z += frustumOffset;
+        //beam.clipPlane = float4(0, 0, 0, 1);
 
-    float3 forward = float3(0, 0, -1);
-    float3 right = float3(1, 0, 0);
-    float3 up = float3(0, 1, 0);
+        float t = vertexPos.z+0.5;
+        beam.vertex = vertexPos;
+        beam.vertex.z = lerp(frustumNearZ, frustumFarZ, t);
+        beam.vertex.x *= (beam.vertex.z - apexZX) * zoomX * 2;
+        beam.vertex.y *= (beam.vertex.z - apexZY) * zoomY * 2;
+        beam.vertex.z += frustumOffset;
 
-    // Shader-based rotation and position offsets should probably go here!
-    // Since you're digging here, you probably already know what you are doing, so who am I to say things x>
-    float3 positionOffset = 0;
+        float3 forward = float3(0, 0, -1);
+        float3 right = float3(1, 0, 0);
+        float3 up = float3(0, 1, 0);
+
+        // Shader-based rotation and position offsets should probably go here!
+        // Since you're digging here, you probably already know what you are doing, so who am I to say things x>
+        float3 positionOffset = 0;
 
 #if LUTBEAM_CALLBACK_TRANSFORM
-    float3x3 rotation = LUTBeamCallbackTransform(beam.vertex, positionOffset);
-    beam.vertex.xyz = mul(beam.vertex, rotation).xyz;
-    forward = mul(forward, rotation).xyz;
-    right = mul(right, rotation).xyz;
-    up = mul(up, rotation).xyz;
-    // Example
-    //float3x3 LUTBeamTransform(float3 vertex, inout float3 offset)
-    //{
-    //    float goboSpin = _Time.g;
-    //    float tilt = _Time.g;
-    //    float pan = _Time.g;
-    //
-    //    float3x3 spinMatrix3 = float3x3(
-    //        cos(goboSpin), -sin(goboSpin), 0,
-    //        sin(goboSpin),  cos(goboSpin), 0,
-    //        0,              0,             1
-    //    );
-    //
-    //    float3x3 tiltMatrix3 = float3x3(
-    //        1, 0,           0,
-    //        0, cos(tilt), -sin(tilt),
-    //        0, sin(tilt),  cos(tilt)
-    //    );
-    //
-    //    float3x3 panMatrix3 = float3x3(
-    //        cos(pan), -sin(pan), 0,
-    //        sin(pan),  cos(pan), 0,
-    //        0,         0,        1
-    //    );
-    //
-    //    float3x3 combined = mul(spinMatrix3, mul(tiltMatrix3, panMatrix3));
-    //
-    //    offset = float3(cos(_Time.g), 0, sin(_Time.g)) * 5;
-    //
-    //    return combined;
-    //}
+        float3x3 rotation = LUTBeamCallbackTransform(beam.vertex, positionOffset);
+        beam.vertex.xyz = mul(beam.vertex, rotation).xyz;
+        forward = mul(forward, rotation).xyz;
+        right = mul(right, rotation).xyz;
+        up = mul(up, rotation).xyz;
+        // Example
+        //float3x3 LUTBeamTransform(float3 vertex, inout float3 offset)
+        //{
+        //    float goboSpin = _Time.g;
+        //    float tilt = _Time.g;
+        //    float pan = _Time.g;
+        //
+        //    float3x3 spinMatrix3 = float3x3(
+        //        cos(goboSpin), -sin(goboSpin), 0,
+        //        sin(goboSpin),  cos(goboSpin), 0,
+        //        0,              0,             1
+        //    );
+        //
+        //    float3x3 tiltMatrix3 = float3x3(
+        //        1, 0,           0,
+        //        0, cos(tilt), -sin(tilt),
+        //        0, sin(tilt),  cos(tilt)
+        //    );
+        //
+        //    float3x3 panMatrix3 = float3x3(
+        //        cos(pan), -sin(pan), 0,
+        //        sin(pan),  cos(pan), 0,
+        //        0,         0,        1
+        //    );
+        //
+        //    float3x3 combined = mul(spinMatrix3, mul(tiltMatrix3, panMatrix3));
+        //
+        //    offset = float3(cos(_Time.g), 0, sin(_Time.g)) * 5;
+        //
+        //    return combined;
+        //}
 #else
 
 #endif
 
-    forward = normalize(mul(unity_ObjectToWorld, float4(forward, 0)).xyz);
-    right = normalize(mul(unity_ObjectToWorld, float4(right, 0)).xyz);
-    up = normalize(mul(unity_ObjectToWorld, float4(up, 0)).xyz);
-    
-    float3 worldPos = mul(ObjectToWorld_NoScale(), beam.vertex);
-    worldPos.xyz += positionOffset;
-    beam.vertex = mul(UNITY_MATRIX_VP, float4(worldPos, 1));
+        forward = normalize(mul(unity_ObjectToWorld, float4(forward, 0)).xyz);
+        right = normalize(mul(unity_ObjectToWorld, float4(right, 0)).xyz);
+        up = normalize(mul(unity_ObjectToWorld, float4(up, 0)).xyz);
 
-    beam.screenPosition = ComputeScreenPos(beam.vertex).xy;
+        float3 worldPos = mul(ObjectToWorld_NoScale(), beam.vertex);
+        worldPos.xyz += positionOffset;
+        beam.vertex = mul(UNITY_MATRIX_VP, float4(worldPos, 1));
 
-    float3 apex = mul(unity_ObjectToWorld, float4(0, 0, 0, 1)).xyz;
-    apex -= forward * frustumOffset;
-    
-    apex += positionOffset;
+        beam.screenPosition = ComputeScreenPos(beam.vertex).xy;
 
-    beam.frustumCorrection = dot(beam.vertex, CalculateFrustumCorrection());
-    beam.frustumNearZ  = frustumNearZ;
-    beam.frustumFarZ   = frustumFarZ;
-    beam.frustumOffset = frustumOffset;
+        float3 apex = mul(unity_ObjectToWorld, float4(0, 0, 0, 1)).xyz;
+        apex -= forward * frustumOffset;
 
-    float3 rayDir = normalize(worldPos - _WorldSpaceCameraPos);
-    float3 rayOrigin = _WorldSpaceCameraPos;
-    float3 cameraForward = unity_CameraToWorld._m02_m12_m22;
+        apex += positionOffset;
 
-    float3 objectPos = mul(unity_ObjectToWorld, float4(0, 0, 0, 1));
-
-    beam.cameraForward = WorldToFrustumVector(apex, forward, right, up, cameraForward);
-
-    beam.rayOrigin = WorldToFrustumPosition(apex, forward, right, up, rayOrigin);
-    beam.worldPosLocal.xyz = WorldToFrustumPosition(apex, forward, right, up, worldPos.xyz);
-    
-    beam.colorGobo = color * brightnessGobo * 1;
-    float lengthNorm = 1;//1.0 / (2.0 * max(zoomX, zoomY) * frustumFarZ);
-    beam.colorVolume = color * brightnessVolume * 0.1 * lengthNorm;
-    
-    // Calculate compensation value to 'normalize' falloff so it doesn't explode to a crazy high value.
-    float e = 0.01;
-    float Aa = 1.0 + e;
-    float p = beamFalloff + 1e-4;
-    float3 q = float3(1.0, 2.0, 3.0) - p;
-    float3 G = (pow(Aa, q) - pow(e, q)) / q;
-    float  I = Aa*Aa*G.x - 2.0*Aa*G.y + G.z;
-    beam.falloffNorm = 3.198 / I;
-
-
-    // 1. Camera-inside test, check if the camera is inside the beam frustum and make it a fullscreen-quad in that case.
-    #if defined(USING_STEREO_MATRICES)
-        float3 testCam = (unity_StereoWorldSpaceCameraPos[0] + unity_StereoWorldSpaceCameraPos[1]) * 0.5;
-    #else
-        float3 testCam = _WorldSpaceCameraPos;
-    #endif
-    testCam = WorldToFrustumPosition(apex, forward, right, up, testCam);
-
-    float invLenX = rsqrt(1 + zoomX * zoomX);
-    float invLenY = rsqrt(1 + zoomY * zoomY);
-    float inside = min(min(
-        min((wX - dot(float3( 1, 0, zoomX), testCam)) * invLenX,
-            (wX - dot(float3(-1, 0, zoomX), testCam)) * invLenX),
-        min((wY - dot(float3( 0,-1, zoomY), testCam)) * invLenY,
-            (wY - dot(float3( 0, 1, zoomY), testCam)) * invLenY)),
-        min(-frustumNearZ - testCam.z,
-             frustumFarZ  + testCam.z));
-
-    float margin = 0.25;
-    bool useQuad = inside > -margin;
-
-    // 2. Mirrors can cut open a hole in the beam, push the beam back in that case so it gently touches the mirror surface.
-    if (_VRChatMirrorMode != 0)
-    {
-        // Also generate a clipping plane so it can be cut nice and volumetric-ly..
-        float4 pl = float4(UNITY_MATRIX_VP._m30, UNITY_MATRIX_VP._m31, UNITY_MATRIX_VP._m32, UNITY_MATRIX_VP._m33) - float4(UNITY_MATRIX_VP._m20, UNITY_MATRIX_VP._m21, UNITY_MATRIX_VP._m22, UNITY_MATRIX_VP._m23);
-        float3 nf = WorldToFrustumVector(apex, forward, right, up, pl.xyz);
-        float  wf = dot(pl.xyz, apex) + pl.w;
-        beam.clipPlane = float4(-nf, wf) / length(nf);
-        
-        useQuad = false;
-
-        float dCurrent = dot(pl.xyz, worldPos) + pl.w - 0.001;
-        float dStart   = dot(pl.xyz, apex) + pl.w - 0.001;
-        if (dCurrent <= 0.0)
-        {
-            float denom = dCurrent - dStart;
-            float t = (abs(denom) > 1e-6) ? dCurrent / denom : 1.0;
-            t = saturate(t);
-
-            worldPos = lerp(worldPos, apex, t);
-
-            beam.vertex = mul(UNITY_MATRIX_VP, float4(worldPos, 1));
-            beam.screenPosition = ComputeScreenPos(beam.vertex).xy;
-            beam.frustumCorrection = dot(beam.vertex, CalculateFrustumCorrection());
-            beam.worldPosLocal.xyz = WorldToFrustumPosition(apex, forward, right, up, worldPos);
-        }
-    }
-
-
-    // Make the frustum into a fullscreen quad, we are inside it anyways so performance should be unaffected.
-    if (useQuad)
-    {
-        beam.vertex = float4(sign(vertexPos.x), sign(vertexPos.y), UNITY_NEAR_CLIP_VALUE, 1.0);
-    
-        float2 ndc = sign(vertexPos.xy) * 2.0;
-        beam.vertex = float4(ndc, UNITY_NEAR_CLIP_VALUE, 1.0);
-    
-        const float d = 4.0;
-        float3 viewPos = float3(
-            d * (ndc.x + UNITY_MATRIX_P._m02) / UNITY_MATRIX_P._m00,
-            d * (ndc.y + UNITY_MATRIX_P._m12) / UNITY_MATRIX_P._m11,
-            -d);
-        float3 wp = mul(UNITY_MATRIX_I_V, float4(viewPos, 1)).xyz;
-    
-        beam.worldPosLocal.xyz = WorldToFrustumPosition(apex, forward, right, up, wp);
-        beam.screenPosition    = ComputeScreenPos(beam.vertex).xy;
         beam.frustumCorrection = dot(beam.vertex, CalculateFrustumCorrection());
-    }
+        beam.frustumNearZ  = frustumNearZ;
+        beam.frustumFarZ   = frustumFarZ;
+        beam.frustumOffset = frustumOffset;
 
+        float3 rayDir = normalize(worldPos - _WorldSpaceCameraPos);
+        float3 rayOrigin = _WorldSpaceCameraPos;
+        float3 cameraForward = unity_CameraToWorld._m02_m12_m22;
+
+        float3 objectPos = mul(unity_ObjectToWorld, float4(0, 0, 0, 1));
+
+        beam.cameraForward = WorldToFrustumVector(apex, forward, right, up, cameraForward);
+
+        beam.rayOrigin = WorldToFrustumPosition(apex, forward, right, up, rayOrigin);
+        beam.worldPosLocal.xyz = WorldToFrustumPosition(apex, forward, right, up, worldPos.xyz);
+
+        beam.colorGobo = color * brightnessGobo * 1;
+        float lengthNorm = 1;//1.0 / (2.0 * max(zoomX, zoomY) * frustumFarZ);
+        beam.colorVolume = color * brightnessVolume * 0.1 * lengthNorm;
+
+        // Calculate compensation value to 'normalize' falloff so it doesn't explode to a crazy high value.
+        float e = 0.01;
+        float Aa = 1.0 + e;
+        float p = beamFalloff + 1e-4;
+        float3 q = float3(1.0, 2.0, 3.0) - p;
+        float3 G = (pow(Aa, q) - pow(e, q)) / q;
+        float  I = Aa*Aa*G.x - 2.0*Aa*G.y + G.z;
+        beam.falloffNorm = 3.198 / I;
+
+
+        // 1. Camera-inside test, check if the camera is inside the beam frustum and make it a fullscreen-quad in that case.
+    #if defined(USING_STEREO_MATRICES)
+            float3 testCam = (unity_StereoWorldSpaceCameraPos[0] + unity_StereoWorldSpaceCameraPos[1]) * 0.5;
+    #else
+            float3 testCam = _WorldSpaceCameraPos;
+    #endif
+        testCam = WorldToFrustumPosition(apex, forward, right, up, testCam);
+
+        float invLenX = rsqrt(1 + zoomX * zoomX);
+        float invLenY = rsqrt(1 + zoomY * zoomY);
+        float inside = min(min(
+            min((wX - dot(float3( 1, 0, zoomX), testCam)) * invLenX,
+                (wX - dot(float3(-1, 0, zoomX), testCam)) * invLenX),
+            min((wY - dot(float3( 0,-1, zoomY), testCam)) * invLenY,
+                (wY - dot(float3( 0, 1, zoomY), testCam)) * invLenY)),
+            min(-frustumNearZ - testCam.z,
+                 frustumFarZ  + testCam.z));
+
+        float margin = 0.25;
+        bool useQuad = inside > -margin;
+
+        // 2. Mirrors can cut open a hole in the beam, push the beam back in that case so it gently touches the mirror surface.
+        if (_VRChatMirrorMode != 0)
+        {
+            // Also generate a clipping plane so it can be cut nice and volumetric-ly..
+            float4 pl = float4(UNITY_MATRIX_VP._m30, UNITY_MATRIX_VP._m31, UNITY_MATRIX_VP._m32, UNITY_MATRIX_VP._m33) - float4(UNITY_MATRIX_VP._m20, UNITY_MATRIX_VP._m21, UNITY_MATRIX_VP._m22, UNITY_MATRIX_VP._m23);
+            float3 nf = WorldToFrustumVector(apex, forward, right, up, pl.xyz);
+            float  wf = dot(pl.xyz, apex) + pl.w;
+            beam.clipPlane = float4(-nf, wf) / length(nf);
+
+            useQuad = false;
+
+            float dCurrent = dot(pl.xyz, worldPos) + pl.w - 0.001;
+            float dStart   = dot(pl.xyz, apex) + pl.w - 0.001;
+            if (dCurrent <= 0.0)
+            {
+                float denom = dCurrent - dStart;
+                float t = (abs(denom) > 1e-6) ? dCurrent / denom : 1.0;
+                t = saturate(t);
+
+                worldPos = lerp(worldPos, apex, t);
+
+                beam.vertex = mul(UNITY_MATRIX_VP, float4(worldPos, 1));
+                beam.screenPosition = ComputeScreenPos(beam.vertex).xy;
+                beam.frustumCorrection = dot(beam.vertex, CalculateFrustumCorrection());
+                beam.worldPosLocal.xyz = WorldToFrustumPosition(apex, forward, right, up, worldPos);
+            }
+        }
+
+
+        // Make the frustum into a fullscreen quad, we are inside it anyways so performance should be unaffected.
+        if (useQuad)
+        {
+            beam.vertex = float4(sign(vertexPos.x), sign(vertexPos.y), UNITY_NEAR_CLIP_VALUE, 1.0);
+
+            float2 ndc = sign(vertexPos.xy) * 2.0;
+            beam.vertex = float4(ndc, UNITY_NEAR_CLIP_VALUE, 1.0);
+
+            const float d = 4.0;
+            float3 viewPos = float3(
+                d * (ndc.x + UNITY_MATRIX_P._m02) / UNITY_MATRIX_P._m00,
+                d * (ndc.y + UNITY_MATRIX_P._m12) / UNITY_MATRIX_P._m11,
+                -d);
+            float3 wp = mul(UNITY_MATRIX_I_V, float4(viewPos, 1)).xyz;
+
+            beam.worldPosLocal.xyz = WorldToFrustumPosition(apex, forward, right, up, wp);
+            beam.screenPosition    = ComputeScreenPos(beam.vertex).xy;
+            beam.frustumCorrection = dot(beam.vertex, CalculateFrustumCorrection());
+        }
+
+    }
     return beam;
  }
 

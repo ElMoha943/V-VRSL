@@ -76,8 +76,8 @@ Shader "LUTBeam/VVRSL DMX 13CH"
             #define LUTBEAM_VIEW_INDEPENDENT_PROJECTION 1
 
             #include "UnityCG.cginc"
-            #include "Packages/com.valenvrc.VVRSL/Runtime/Shaders/Shared/VRSL-Defines.cginc"
-            #include "Packages/com.valenvrc.VVRSL/Runtime/Shaders/Shared/VRSL-DMXFunctions.cginc"
+            #include "../Shared/VRSL-Defines.cginc"
+            #include "../Shared/VRSL-DMXFunctions.cginc"
 
             Texture2DArray _GoboTex;
             Texture2DArray _GoboLUT;
@@ -173,18 +173,14 @@ Shader "LUTBeam/VVRSL DMX 13CH"
 
             float LUTBeamDMXGoboIndex(uint dmxChannel)
             {
-                if (LUTBeamDMXIsEditorPreview())
-                    return clamp(round((float)instancedGOBOSelection()), 1.0, 8.0) - 1.0;
-
-                // Gobo selection is discrete channel data. The regular reader
-                // converts single-universe RGB to luminance, which reduces a
-                // red-only DMX value to 21.26% of its original range.
-                float channelValue = getValueAtCoordsRaw(
-                    dmxChannel + 11,
-                    _Udon_DMXGridRenderTexture
-                );
-                float selection = round((channelValue * 255.0) / 30.0);
-                return clamp(selection, 1.0, 8.0) - 1.0;
+                float selection = (float)instancedGOBOSelection();
+                if (!LUTBeamDMXIsEditorPreview())
+                {
+                    // Gobo selection is discrete channel data, so read it without luminance conversion.
+                    float channelValue = getValueAtCoordsRaw(dmxChannel + 11, _Udon_DMXGridRenderTexture);
+                    selection = (channelValue * 255.0) / 30.0;
+                }
+                return clamp(round(selection), 1.0, 8.0) - 1.0;
             }
 
             float LUTBeamDMXGoboSpin(uint dmxChannel)
@@ -233,7 +229,7 @@ Shader "LUTBeam/VVRSL DMX 13CH"
                 return _GoboLUT.SampleLevel(samp, float3(uv, callbackState.x), 0).rrr;
             }
 
-            #include "Packages/com.valenvrc.VVRSL/Runtime/Shaders/LUTBeam/LUTBeam.cginc"
+            #include "LUTBeam.cginc"
 
             struct appdata
             {

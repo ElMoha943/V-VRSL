@@ -110,7 +110,7 @@ Shader "LUTBeam/Simple AudioLink"
                 return _GoboLUT.SampleLevel(samp, float3(uv, _Gobo), 0).rrr;
             }
 
-            #include "Packages/com.valenvrc.VVRSL/Runtime/Shaders/LUTBeam/LUTBeam.cginc"
+            #include "LUTBeam.cginc"
 
             struct appdata
             {

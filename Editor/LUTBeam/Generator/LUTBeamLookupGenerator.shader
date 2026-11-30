@@ -25,7 +25,7 @@ Shader "LUTBeam/GoboLookupGenerator" {
 			float _StepCount;
             
             #include "UnityCG.cginc"
-            #include "Packages/com.valenvrc.VVRSL/Runtime/Shaders/LUTBeam/LUTBeam.cginc"
+            #include "../../../Runtime/Shaders/LUTBeam/LUTBeam.cginc"
             
             struct appdata
             {
