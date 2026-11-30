@@ -12,6 +12,7 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
+  - _ALPHATEST_ON
   - _MULTISAMPLEDEPTH
   m_InvalidKeywords:
   - _DNENABLER_NONE
@@ -20,9 +21,9 @@ Material:
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 1
   m_DoubleSidedGI: 0
-  m_CustomRenderQueue: 3001
+  m_CustomRenderQueue: 2451
   stringTagMap:
-    RenderType: Transparent
+    RenderType: Opaque
   disabledShaderPasses: []
   m_LockedProperties: 
   m_SavedProperties:
@@ -115,10 +116,10 @@ Material:
     m_Ints: []
     m_Floats:
     - FinalStrobeFreq: 0
-    - _AlphaToCoverage: 0
+    - _AlphaToCoverage: 1
     - _Band: 0
     - _BandMultiplier: 1
-    - _BlendDst: 1
+    - _BlendDst: 0
     - _BlendOp: 0
     - _BlendSrc: 2
     - _BlueMultiplier: 1
@@ -197,7 +198,7 @@ Material:
     - _PulseSpeed: 0
     - _RTLMStrength: 1
     - _RedMultiplier: 1
-    - _RenderMode: 1
+    - _RenderMode: 2
     - _RenderTextureMultiplier: 2
     - _Saturation: 0.5
     - _SaturationLength: 0.1
@@ -218,7 +219,7 @@ Material:
     - _UseWorldNorm: 0
     - _XOffset: 0
     - _YOffset: 0
-    - _ZWrite: 0
+    - _ZWrite: 1
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _Emission: {r: 7.8000345, g: 7.8000345, b: 7.8000345, a: 1}

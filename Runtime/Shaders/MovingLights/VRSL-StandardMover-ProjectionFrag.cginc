@@ -16,7 +16,11 @@
             sincos(angleY, sY, cY);
             sY = checkPanInvertY() == 1 ? -sY : sY;
 
-            half tiltOffset = 90.0;
+            #if defined(VRSL_SHARED_CONE_PROJECTION)
+                half tiltOffset = 0.0; // The shared cone already points along local +Z.
+            #else
+                half tiltOffset = 90.0;
+            #endif
             tiltOffset = checkTiltInvertZ() == 1 ? -tiltOffset : tiltOffset;
 
             #ifdef VRSL_DMX

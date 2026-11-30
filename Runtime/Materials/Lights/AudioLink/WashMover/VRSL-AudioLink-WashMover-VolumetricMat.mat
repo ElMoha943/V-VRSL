@@ -12,8 +12,8 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
-  - _MAGIC_NOISE_ON_HIGH
   - _USE_DEPTH_LIGHT
+  - _VRSL_VOLUMETRIC_QUALITY_HIGH
   m_InvalidKeywords:
   - _DNENABLER_NONE
   - _ENABLEAUDIOLINK_ON
@@ -173,20 +173,20 @@ Material:
     - _GradientMod: 2.25
     - _GradientModGOBO: 2.25
     - _GreenMultiplier: 1
-    - _HQMode: 0
+    - _HQMode: 1
     - _InnerFadeStrength: 13.44
     - _InnerIntensityCurve: 20
     - _IntensityCutoff: 0
     - _IntersectionMod: 1
     - _IsEven: 0
     - _LMStrength: 1
-    - _LensMaxBrightness: 1
+    - _LensMaxBrightness: 2.23
     - _LightProbeMethod: 0
     - _MAGIC_NOISE_ON: 1
-    - _MAGIC_NOISE_ON_HIGH: 1
+    - _MAGIC_NOISE_ON_HIGH: 0
     - _MAGIC_NOISE_ON_MED: 0
     - _MagicNoiseScale: 2.5
-    - _MaxConeLength: 1
+    - _MaxConeLength: 10
     - _MaxMinPanAngle: 0
     - _MaxMinTiltAngle: 0
     - _Metallic: 0.501
@@ -234,7 +234,7 @@ Material:
     - _PulseSpeed: 0
     - _RTLMStrength: 1
     - _RedMultiplier: 1
-    - _RenderMode: 1
+    - _RenderMode: 0
     - _RenderTextureMultiplier: 3
     - _Saturation: 0
     - _SaturationLength: 14.1
@@ -276,7 +276,7 @@ Material:
     - _ZWrite: 0
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
-    - _Emission: {r: 2.354159, g: 2.354159, b: 2.354159, a: 2}
+    - _Emission: {r: 7.9999995, g: 7.9999995, b: 7.9999995, a: 1}
     - _EmissionColor: {r: 9.363626, g: 9.363626, b: 9.363626, a: 3}
     - _FixtureRotationOrigin: {r: 0, g: 0, b: 0, a: 0}
     - _LightColor: {r: 23.968628, g: 23.968628, b: 23.968628, a: 1}

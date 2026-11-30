@@ -5043,7 +5043,7 @@ MonoBehaviour:
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
   m_DynamicPixelsPerUnit: 1
-  m_PresetInfoIsWorld: 0
+  m_PresetInfoIsWorld: 1
 --- !u!114 &5530545822544342660
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5073,6 +5073,7 @@ MonoBehaviour:
   m_Script: {fileID: -1533785930, guid: 661092b4961be7145bfbe56e1e62337b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  AllowFocusView: 1
 --- !u!114 &5595631434132784427
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5197,7 +5198,7 @@ MonoBehaviour:
   - {fileID: 2100000, guid: 85164838ca045124b8ab55086ceae5f6, type: 2}
   - {fileID: 2100000, guid: 21045575919a4964e83b9b8635eda238, type: 2}
   - {fileID: 2100000, guid: e3562f2c6ba2808458522e39db4f060d, type: 2}
-  bloomAnimator: {fileID: 0}
+  bloomPP: {fileID: 0}
   masterSlider: {fileID: 5530545822111316804}
   fixtureSlider: {fileID: 5530545823345654213}
   volumetricSlider: {fileID: 5530545822900419677}
@@ -5205,13 +5206,13 @@ MonoBehaviour:
   discoBallSlider: {fileID: 5530545824105550234}
   laserSlider: {fileID: 1790357957202050052}
   bloomSlider: {fileID: 5530545822403649904}
-  masterSliderText: {fileID: 5530545823647159323}
-  fixtureSliderText: {fileID: 5530545824042436230}
-  volumetricSliderText: {fileID: 5530545822358915119}
-  projectionSliderText: {fileID: 5530545823026750128}
-  discoBallSliderText: {fileID: 5530545823159239965}
-  laserSliderText: {fileID: 1464628609898638719}
-  bloomSliderText: {fileID: 5530545822179280766}
+  masterSliderText: {fileID: 0}
+  fixtureSliderText: {fileID: 0}
+  volumetricSliderText: {fileID: 0}
+  projectionSliderText: {fileID: 0}
+  discoBallSliderText: {fileID: 0}
+  laserSliderText: {fileID: 0}
+  bloomSliderText: {fileID: 0}
   fixtureIntensityMax: 1
   volumetricIntensityMax: 1
   projectionIntensityMax: 1
@@ -5221,31 +5222,31 @@ MonoBehaviour:
   volumetricHighButton: {fileID: 383210353}
   volumetricMedButton: {fileID: 2103087318}
   volumetricLowButton: {fileID: 734043459}
-  volumetricHighText: {fileID: 352068312}
-  volumetricMedText: {fileID: 658289291}
-  volumetricLowText: {fileID: 1067794324}
+  volumetricHighText: {fileID: 0}
+  volumetricMedText: {fileID: 0}
+  volumetricLowText: {fileID: 0}
   blinderProjectionHighButton: {fileID: 1367961654}
   blinderProjectionLowButton: {fileID: 500959371}
-  blinderProjectionHighText: {fileID: 35499446}
-  blinderProjectionLowText: {fileID: 908385335}
+  blinderProjectionHighText: {fileID: 0}
+  blinderProjectionLowText: {fileID: 0}
   parProjectionHighButton: {fileID: 747524177}
   parProjectionLowButton: {fileID: 971429672}
-  parProjectionHighText: {fileID: 1067621223}
-  parProjectionLowText: {fileID: 481207914}
+  parProjectionHighText: {fileID: 0}
+  parProjectionLowText: {fileID: 0}
   otherProjectionHighButton: {fileID: 572470245}
   otherProjectionLowButton: {fileID: 1377984224}
-  otherProjectionHighText: {fileID: 1889330086}
-  otherProjectionLowText: {fileID: 287367670}
+  otherProjectionHighText: {fileID: 0}
+  otherProjectionLowText: {fileID: 0}
   discoballHighButton: {fileID: 2132408686}
   discoballLowButton: {fileID: 1475571288}
-  discoballHighText: {fileID: 1497929688}
-  discoballLowText: {fileID: 550533029}
+  discoballHighText: {fileID: 0}
+  discoballLowText: {fileID: 0}
   lensFlareHighButton: {fileID: 832471564}
   lensFlareLowButton: {fileID: 2085671734}
-  lensFlareHighText: {fileID: 1196651051}
-  lensFlareLowText: {fileID: 129152480}
+  lensFlareHighText: {fileID: 0}
+  lensFlareLowText: {fileID: 0}
   globalStrobeToggleButton: {fileID: 8280701607661191356}
-  globalStrobeLabel: {fileID: 6432047105523548081}
+  globalStrobeLabel: {fileID: 0}
   isUsingDMX: 1
   isUsingAudioLink: 0
   DMXMode: 0
@@ -5284,6 +5285,7 @@ MonoBehaviour:
   _volumetricNoise: 1
   _requireDepthLight: 1
   _globalDisableStrobe: 0
+  _targetCRTUpdateRate: 0
 --- !u!114 &5530545822544342666
 MonoBehaviour:
   m_ObjectHideFlags: 0

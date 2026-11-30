@@ -35,9 +35,6 @@
                 }
             #endif
 
-            #if _ALPHATEST_ON && !SHADER_API_GLES3
-                float ditherThreshold = VRSL_GetDitherThreshold(i.screenPos);
-            #endif
             
             if(i.color.g != 0)
             {
@@ -65,7 +62,7 @@
                 float3 projPos = VRSL_ProjectionObjectPosition(wpos);
                 float distanceFromOrigin = length(objectOrigin - wpos);
                 float f = _Fade;
-                #if _ALPHATEST_ON && !SHADER_API_GLES3
+                #if defined(_ALPHATEST_ON) && !SHADER_API_GLES3
                     f += 1.0;
                 #endif
                 float UVscale = VRSL_ProjectionReciprocalFalloff(distanceFromOrigin, _ProjectionDistanceFallOff, _ProjectionUVMod, _FeatherOffset);
@@ -77,15 +74,9 @@
                 uvCoords.y += _YOffset;
                 uvCoords.x *= _ModX;
                 uvCoords.y *= _ModY;
-                clip(uvCoords);
-                //Discard any pixels that are outside of the traditional 0-1 UV bounds.
-
-                float4 tex = tex2D(_ProjectionMainTex, uvCoords); 
-                // Create create xy coordinate plane based on object space, make sure it scales based on the 
-                // distance from the intersection
-
-                clip(1.0 - uvCoords);
-                float4 col = tex;
+                // Reject both sides of the UV bounds before sampling the projection.
+                clip(min(uvCoords, 1.0 - uvCoords));
+                float4 col = tex2D(_ProjectionMainTex, uvCoords);
                 #ifdef VRSL_AUDIOLINK
                     float strobe = 1.0;
                     col *= audioReaction;
@@ -103,6 +94,7 @@
                 col = result * VRSL_ProjectionDistanceFadeMultiplier(distanceFromOrigin, f) * gi * fi * _UniversalIntensity;
                 
                 #if defined(_ALPHATEST_ON) && !SHADER_API_GLES3
+                    float ditherThreshold = VRSL_GetDitherThreshold(i.screenPos);
                     col *= _AlphaProjectionIntensity;
                     clip(col.a - ditherThreshold);
                     clip((((col.r + col.g + col.b)/3) * (_ClippingThreshold)) - ditherThreshold);

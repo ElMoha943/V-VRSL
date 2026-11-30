@@ -146,7 +146,7 @@ Material:
     - _ConeWidth: 0
     - _CurveMod: 5
     - _Cutoff: 0.5
-    - _DMXChannel: 0
+    - _DMXChannel: 10
     - _DetailNormalMapScale: 1
     - _DistFade: 0.7
     - _DstBlend: 0

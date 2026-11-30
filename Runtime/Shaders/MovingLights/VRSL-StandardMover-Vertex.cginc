@@ -1,4 +1,4 @@
-﻿ //This file contains the vertex and fragment functions for both the ForwardBase and Forward Add pass.
+ //This file contains the vertex and fragment functions for both the ForwardBase and Forward Add pass.
 //FOR MOVER LIGHT SHADER
 #define IF(a, b, c) lerp(b, c, step((fixed) (a), 0));
 
@@ -207,7 +207,7 @@ half4 ConeScale(appdata v, half4 input, half scalar)
 #ifdef VRSL_AUDIOLINK
 	half4 CalculateConeWidth(appdata v, half4 input, half scalar)
 	{
-		#if defined(VOLUMETRIC_YES)
+		#if defined(VOLUMETRIC_YES) || defined(VRSL_SHARED_CONE_PROJECTION)
 				#ifdef WASH
 					scalar *= 2.5;
 					scalar += 2.50;
@@ -232,7 +232,7 @@ half4 ConeScale(appdata v, half4 input, half scalar)
 				return input;
 		#endif
 
-		#if defined(PROJECTION_YES)
+		#if defined(PROJECTION_YES) && !defined(VRSL_SHARED_CONE_PROJECTION)
 			if(ceil(v.color.g) >= 0.9 && ceil(v.color.r) >= 0.5)
 			{
 				half4 newOrigin = input.w * _ProjectionRangeOrigin; 
@@ -513,7 +513,15 @@ v2f vert (appdata v)
 	#ifdef VRSL_AUDIOLINK
 		fixtureState = VRSL_LoadFixtureTransformState(fixtureState);
 		v.vertex = CalculateConeWidth(v, v.vertex, fixtureState.coneWidth);
-		v.vertex = CalculateProjectionScaleRange(v, v.vertex, _ProjectionRange);
+		#if defined(VRSL_SHARED_CONE_PROJECTION)
+			v.vertex = ConeScale(v, v.vertex, _SharedConeRadius);
+			// Close the open cone for the back-face depth projection. The last strip becomes the cap.
+			if (v.uv.x >= 0.999)
+				v.vertex.xy = _FixtureRotationOrigin.xy;
+			v.color.g = 1.0;
+		#else
+			v.vertex = CalculateProjectionScaleRange(v, v.vertex, _ProjectionRange);
+		#endif
 
 		#if defined(VOLUMETRIC_YES)
 			#if defined(_ALPHATEST_ON) && !SHADER_API_GLES3
@@ -638,7 +646,7 @@ v2f vert (appdata v)
 		//Volumetric Part - Vertex Shader
 		#if defined(VOLUMETRIC_YES)
 			o.pos = UnityObjectToClipPos(v.vertex);
-			#if _USE_DEPTH_LIGHT
+			#if defined(_USE_DEPTH_LIGHT) || (defined(_ALPHATEST_ON) && !SHADER_API_GLES3)
 				o.screenPos = ComputeScreenPos (o.pos);
 			#else
 				o.screenPos = half4(0,0,0,0);

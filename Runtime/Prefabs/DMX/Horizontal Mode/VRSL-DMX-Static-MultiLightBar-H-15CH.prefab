@@ -108,12 +108,17 @@ MonoBehaviour:
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 7625229122314661137}
   enableDMXChannels: 1
+  enableFineChannels: 0
   fixtureID: 0
   dmxChannel: 1
   dmxUniverse: 1
   nineUniverseMode: 0
   globalIntensity: 1
   finalIntensity: 1
+  finalIntensityComponentMode: 0
+  finalIntensityVolumetric: 1
+  finalIntensityProjection: 1
+  finalIntensityFixture: 1
   lightColorTint: {r: 1.4980392, g: 1.4980392, b: 1.4980392, a: 2}
   invertPan: 0
   invertTilt: 1

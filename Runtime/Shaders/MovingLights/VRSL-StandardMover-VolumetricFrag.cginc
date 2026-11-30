@@ -69,7 +69,7 @@ half4 VolumetricLightingBRDF(v2f i, fixed facePos)
 
 
 
-		#if _ALPHATEST_ON && !SHADER_API_GLES3
+		#if defined(_ALPHATEST_ON) && !SHADER_API_GLES3
 			half ditherThreshold = (half)VRSL_GetDitherThreshold(i.screenPos);
 		#endif
 
@@ -151,7 +151,7 @@ half4 VolumetricLightingBRDF(v2f i, fixed facePos)
 		cameraFade = lerp(1.0, cameraFade, saturate(pow(i.uv.x, 0.1)));
 
 		//Set uv map properly and adjust for the length of the cone.
-		#if _ALPHATEST_ON && !SHADER_API_GLES3
+		#if defined(_ALPHATEST_ON) && !SHADER_API_GLES3
 			#ifdef WASH
 				uvMap = half2(saturate(i.uv.x * (getConeLength() -3.5)), i.uv.y);
 			#else
@@ -196,7 +196,7 @@ half4 VolumetricLightingBRDF(v2f i, fixed facePos)
 		if(facePos > 0)
 		{
 			
-			#if _ALPHATEST_ON && !SHADER_API_GLES3
+			#if defined(_ALPHATEST_ON) && !SHADER_API_GLES3
 				#ifdef WASH
 					half fadeSTR = 0.1 * (_InnerFadeStrength+2);
 				#else
@@ -213,7 +213,7 @@ half4 VolumetricLightingBRDF(v2f i, fixed facePos)
 
 			//Reduce fade strength if closer to source of light
 			
-			#if _ALPHATEST_ON && !SHADER_API_GLES3
+			#if defined(_ALPHATEST_ON) && !SHADER_API_GLES3
 				half fadeSTR = (lerp(1.0, _FadeStrength + (lerp(5.0, 1.0, widthNormalized)), saturate(pow(i.uv.x, 0.1) + 0.05))) * 0.5;
 			#else
 				half fadeSTR = lerp(1.0, _FadeStrength + (lerp(5.0, 1.0, widthNormalized)), saturate(pow(i.uv.x, 0.1) + 0.05));
@@ -369,14 +369,14 @@ half4 VolumetricLightingBRDF(v2f i, fixed facePos)
 		//Add more power to Inner side of cone
 		half4 result = col;
 		#if !defined(WASH)
-		#if _ALPHATEST_ON && !SHADER_API_GLES3
+		#if defined(_ALPHATEST_ON) && !SHADER_API_GLES3
 			result = lerp(col,col * 25, saturate(pow(gradientTexture, (_InnerIntensityCurve+20))));
 		#else
 			result = lerp(col,col * 25, saturate(pow(gradientTexture, _InnerIntensityCurve)));
 		#endif
 		#endif
 			//Mix in Frensel Edge Fade
-			#if _ALPHATEST_ON && !SHADER_API_GLES3
+			#if defined(_ALPHATEST_ON) && !SHADER_API_GLES3
 				
 				result *= lerp(1.0, edgeFade, pow(gradientTexture.r, 0.25));
 				
@@ -384,7 +384,7 @@ half4 VolumetricLightingBRDF(v2f i, fixed facePos)
 				result *= edgeFade;
 			#endif
 		half maxIntensity = _FixtureMaxIntensity;
-		#ifdef _HQ_MODE
+		#if defined(_HQ_MODE) && !defined(WASH)
 		maxIntensity *= 0.75;
 		#endif
 		#ifdef VRSL_DMX
@@ -468,8 +468,14 @@ half4 VolumetricLightingBRDF(v2f i, fixed facePos)
 
 		#if defined(_ALPHATEST_ON) && !SHADER_API_GLES3
 			result = result * lastGrad * gifi * 0.25;
-			clip(result.a - ditherThreshold);
+			#if !defined(WASH)
+				clip(result.a - ditherThreshold);
+			#endif
 			clip((((result.r + result.g + result.b)/3)) - ditherThreshold);
+			#if defined(WASH)
+				// The dither clip already sets coverage for the opaque Low wash.
+				result.a = 1.0;
+			#endif
 			return result;
 		#else
 			return result * lastGrad;
